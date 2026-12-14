@@ -18,9 +18,14 @@
         android:scrollbarStyle="outsideOverlay"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-        <FrameLayout
+        <androidx.appcompat.widget.LinearLayoutCompat
             android:layout_width="match_parent"
-            android:layout_height="match_parent">
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
 
             <include
                 android:id="@+id/debugProgressBar"
@@ -159,6 +164,30 @@
                     android:paddingBottom="8dp"
                     android:text="@string/debug_purchases_subtitle" />
 
+                <include layout="@layout/view_divider_vertical" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/debugCoursePurchasePreview"
+                    style="@style/Widget.AppTheme.Button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="16dp"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginRight="16dp"
+                    android:text="@string/debug_course_purchase_preview_action"
+                    android:theme="@style/ThemeOverlay.Violet" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/debugSnackbarPreview"
+                    style="@style/Widget.AppTheme.Button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginLeft="16dp"
+                    android:layout_marginTop="16dp"
+                    android:layout_marginRight="16dp"
+                    android:text="@string/debug_snackbar_preview_action"
+                    android:theme="@style/ThemeOverlay.Violet" />
+
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/debugApplySettingsAction"
                     android:layout_width="match_parent"
@@ -176,5 +205,95 @@
             </androidx.appcompat.widget.LinearLayoutCompat>
 
         </FrameLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/debugComposeCommentPreview"
+                style="@style/Widget.AppTheme.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="16dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginRight="16dp"
+                android:text="@string/debug_compose_comment_preview_action"
+                android:theme="@style/ThemeOverlay.Violet" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/debugSolutionCommentPreview"
+                style="@style/Widget.AppTheme.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="16dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginRight="16dp"
+                android:text="@string/debug_solution_comment_preview_action"
+                android:theme="@style/ThemeOverlay.Violet" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/debugComposeCourseReviewPreview"
+                style="@style/Widget.AppTheme.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="16dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginRight="16dp"
+                android:text="@string/debug_compose_course_review_preview_action"
+                android:theme="@style/ThemeOverlay.Violet" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/debugCourseSearchPreview"
+                style="@style/Widget.AppTheme.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="16dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginRight="16dp"
+                android:text="@string/debug_course_search_preview_action"
+                android:theme="@style/ThemeOverlay.Violet" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/debugEditStepSourcePreview"
+                style="@style/Widget.AppTheme.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="16dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginRight="16dp"
+                android:text="@string/debug_edit_step_source_preview_action"
+                android:theme="@style/ThemeOverlay.Violet" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/debugInAppWebViewPreview"
+                style="@style/Widget.AppTheme.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="16dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginRight="16dp"
+                android:text="@string/debug_in_app_web_view_preview_action"
+                android:theme="@style/ThemeOverlay.Violet" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/debugSubmissionsPreview"
+                style="@style/Widget.AppTheme.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="16dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginRight="16dp"
+                android:text="@string/debug_submissions_preview_action"
+                android:theme="@style/ThemeOverlay.Violet" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/debugCodeStepQuizPreview"
+                style="@style/Widget.AppTheme.Button"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginLeft="16dp"
+                android:layout_marginTop="16dp"
+                android:layout_marginRight="16dp"
+                android:layout_marginBottom="16dp"
+                android:text="@string/debug_code_step_quiz_preview_action"
+                android:theme="@style/ThemeOverlay.Violet" />
+        </androidx.appcompat.widget.LinearLayoutCompat>
     </androidx.core.widget.NestedScrollView>
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

@@ -11,6 +11,8 @@ import androidx.lifecycle.ViewModelProvider
 import org.stepic.droid.R
 import org.stepic.droid.base.App
 import org.stepic.droid.util.copyTextToClipboard
+import org.stepic.droid.ui.util.snackbar
+import org.stepik.android.domain.course_purchase.analytic.CoursePurchaseSource
 import org.stepik.android.presentation.debug.DebugFeature
 import org.stepik.android.presentation.debug.DebugViewModel
 import org.stepik.android.view.ui.delegate.ViewStateDelegate
@@ -20,11 +22,23 @@ import javax.inject.Inject
 import android.content.Intent
 import android.content.Context
 import androidx.core.view.isVisible
+import com.google.android.material.snackbar.Snackbar
 import dev.androidbroadcast.vbpd.viewBinding
 import org.stepic.droid.databinding.FragmentDebugBinding
+import org.stepik.android.view.debug.ui.activity.DebugVideoPlayerLauncher
 import org.stepik.android.view.debug.ui.activity.InAppPurchasesActivity
+import org.stepik.android.view.debug.ui.CoursePurchasePreviewData
+import org.stepik.android.view.debug.ui.CodeStepQuizFullScreenPreviewData
+import org.stepik.android.view.debug.ui.ComposeCommentPreviewData
+import org.stepik.android.view.debug.ui.ComposeCourseReviewPreviewData
+import org.stepik.android.view.debug.ui.CourseSearchPreviewData
+import org.stepik.android.view.debug.ui.EditStepSourcePreviewData
+import org.stepik.android.view.debug.ui.InAppWebViewPreviewData
+import org.stepik.android.view.debug.ui.SolutionCommentPreviewData
+import org.stepik.android.view.debug.ui.SubmissionsPreviewData
 import org.stepik.android.view.debug.ui.dialog.BackendFeaturesDialogFragment
 import org.stepik.android.view.debug.ui.dialog.SplitTestsDialogFragment
+import org.stepik.android.view.course_purchase.ui.dialog.CoursePurchaseBottomSheetDialogFragment
 import ru.nobird.android.view.base.ui.extension.showIfNotExists
 
 class DebugFragment : Fragment(R.layout.fragment_debug),
@@ -92,6 +106,38 @@ class DebugFragment : Fragment(R.layout.fragment_debug),
         debugBinding.debugPurchases.setOnClickListener {
             val intent = InAppPurchasesActivity.createIntent(requireContext())
             startActivity(intent)
+        }
+
+        debugBinding.debugCoursePurchasePreview.setOnClickListener {
+            CoursePurchaseBottomSheetDialogFragment
+                .newInstance(
+                    CoursePurchasePreviewData.create(requireContext()),
+                    coursePurchaseSource = CoursePurchaseSource.COURSE_SCREEN_SOURCE,
+                    isNeedRestoreMessage = false
+                )
+                .showIfNotExists(childFragmentManager, CoursePurchaseBottomSheetDialogFragment.TAG)
+        }
+
+        debugBinding.debugCodeStepQuizPreview.setOnClickListener {
+            CodeStepQuizFullScreenPreviewData.show(this)
+        }
+
+        debugBinding.debugComposeCommentPreview.setOnClickListener { ComposeCommentPreviewData.show(this) }
+        debugBinding.debugSolutionCommentPreview.setOnClickListener { SolutionCommentPreviewData.show(this) }
+        debugBinding.debugComposeCourseReviewPreview.setOnClickListener { ComposeCourseReviewPreviewData.show(this) }
+        debugBinding.debugCourseSearchPreview.setOnClickListener { CourseSearchPreviewData.show(this) }
+        debugBinding.debugEditStepSourcePreview.setOnClickListener { EditStepSourcePreviewData.show(this) }
+        debugBinding.debugInAppWebViewPreview.setOnClickListener { InAppWebViewPreviewData.show(this) }
+        debugBinding.debugSubmissionsPreview.setOnClickListener { SubmissionsPreviewData.show(this) }
+
+        debugBinding.debugSnackbarPreview.setOnClickListener {
+            debugBinding.catalogRootView.snackbar(R.string.debug_snackbar_preview_message, Snackbar.LENGTH_INDEFINITE) {
+                setAction(android.R.string.ok) { }
+            }
+        }
+
+        debugBinding.debugPlayVideo.setOnClickListener {
+            startActivity(DebugVideoPlayerLauncher.createIntent(requireContext()))
         }
     }
 
