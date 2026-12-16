@@ -17,9 +17,8 @@
         android:layout_marginTop="?actionBarSize"
         android:minWidth="200dp"
         android:text="@string/course_showcase_open_in_browser"
-        android:textColor="@color/color_white"
+        android:theme="@style/ThemeOverlay.Green"
         android:visibility="gone"
-        app:backgroundTint="@color/color_violet_300"
         app:cornerRadius="@dimen/header_action_radius" />
 
     <com.google.android.material.button.MaterialButton
