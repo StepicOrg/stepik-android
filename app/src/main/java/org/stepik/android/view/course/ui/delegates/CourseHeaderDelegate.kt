@@ -9,7 +9,6 @@ import android.view.MenuItem
 import android.view.View
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.ContextCompat
-import androidx.core.text.bold
 import androidx.core.text.buildSpannedString
 import androidx.core.text.strikeThrough
 import androidx.core.view.ViewCompat
@@ -297,22 +296,28 @@ constructor(
 
     private fun bindBanner(banner: CourseHeaderBanner?, courseHeaderData: CourseHeaderData) {
         val headerBinding = courseBinding.headerCourse
-        headerBinding.courseFeedbackContainer.isVisible = banner != null
-        ViewCompat.setBackgroundTintList(headerBinding.coursePurchaseFeedbackUnder, AppCompatResources.getColorStateList(courseActivity, R.color.black_alpha_30))
-        headerBinding.coursePurchaseFeedback.text =
-            when (banner) {
-                CourseHeaderBanner.SHOWCASE -> buildSpannedString {
-                    bold { append(courseActivity.getString(R.string.course_showcase_title)) }
-                    append("\n\n")
+        headerBinding.courseFeedbackContainer.isVisible = banner == CourseHeaderBanner.PURCHASE_STATUS
+        headerBinding.courseShowcaseFeedback.isVisible = banner == CourseHeaderBanner.SHOWCASE
+
+        when (banner) {
+            CourseHeaderBanner.SHOWCASE -> {
+                headerBinding.courseShowcaseBody.text = buildString {
                     append(courseActivity.getString(R.string.course_showcase_body))
                     if (canShowToolbarWishlist(courseHeaderData)) {
                         append("\n\n")
                         append(courseActivity.getString(R.string.course_showcase_wishlist))
                     }
                 }
-                CourseHeaderBanner.PURCHASE_STATUS -> getPurchaseFeedback(courseHeaderData)
-                null -> ""
             }
+            CourseHeaderBanner.PURCHASE_STATUS -> {
+                ViewCompat.setBackgroundTintList(
+                    headerBinding.coursePurchaseFeedbackUnder,
+                    AppCompatResources.getColorStateList(courseActivity, R.color.black_alpha_30)
+                )
+                headerBinding.coursePurchaseFeedback.text = getPurchaseFeedback(courseHeaderData)
+            }
+            null -> Unit
+        }
     }
 
     private fun getPurchaseFeedback(courseHeaderData: CourseHeaderData): String =
