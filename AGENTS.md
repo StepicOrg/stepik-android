@@ -16,6 +16,19 @@ store links, screenshots, build/coverage badges, and Apache 2.0 license notes.
 - Build configuration is centralized in `dependencies.gradle`; root `build.gradle`
   wires repositories, Gradle plugins, and shared resolution rules.
 
+## Git Flow
+
+- `master` is the release branch; `development` integrates ongoing work.
+- Features and regular fixes: branch `feature/<task-or-description>` from
+  `development`, keep it updated from `development`, and merge back via PR.
+- Releases: branch `release/<version>` from `development`, bump the version and
+  stabilize there, then merge into `master` via PR and tag the release.
+- Hotfixes: branch `hotfix/<version>` from `master` for urgent production fixes,
+  then merge into `master` via PR and tag the patched release.
+- After a release or hotfix, synchronize `master` back into `development` so
+  version bumps and fixes reach ongoing work. Use fast-forward when possible,
+  otherwise merge; historically, release branches or tags were also merged back.
+
 ## Gradle Modules
 
 The project is declared in `settings.gradle`:
