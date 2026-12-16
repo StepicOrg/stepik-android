@@ -13,10 +13,15 @@ constructor(
     private val externalDeepLinkProcessor: ExternalDeepLinkProcessor
 ) {
     fun createCourseLink(courseId: Long, tab: CourseScreenTab, queryParams: Map<String, List<String>>? = null): String =
-        Uri.parse("${endpointResolver.getBaseUrl()}/$COURSE_PATH_SEGMENT/$courseId/${tab.path}")
+        createCourseLink(courseId, tab.path, queryParams).toString()
+
+    fun createCoursePromoLink(courseId: Long): Uri =
+        createCourseLink(courseId, "promo")
+
+    private fun createCourseLink(courseId: Long, path: String, queryParams: Map<String, List<String>>? = null): Uri =
+        Uri.parse("${endpointResolver.getBaseUrl()}/$COURSE_PATH_SEGMENT/$courseId/$path")
             .buildUpon()
             .appendQueryParameters(queryParams ?: emptyMap())
             .let(externalDeepLinkProcessor::processExternalDeepLink)
             .build()
-            .toString()
 }

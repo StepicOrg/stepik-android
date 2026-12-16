@@ -9,6 +9,7 @@ import android.view.MenuItem
 import android.view.View
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.ContextCompat
+import androidx.core.text.bold
 import androidx.core.text.buildSpannedString
 import androidx.core.text.strikeThrough
 import androidx.core.view.ViewCompat
@@ -39,6 +40,7 @@ import org.stepik.android.domain.course.model.EnrollmentState
 import org.stepik.android.domain.course_continue.analytic.CourseContinuePressedEvent
 import org.stepik.android.domain.course_payments.model.DeeplinkPromoCode
 import org.stepik.android.domain.course_payments.model.PromoCodeSku
+import org.stepik.android.model.CourseProductKind
 import org.stepik.android.presentation.course.CoursePresenter
 import org.stepik.android.presentation.course.resolver.CoursePurchaseDataResolver
 import org.stepik.android.presentation.course_continue.model.CourseContinueInteractionSource
@@ -79,6 +81,7 @@ constructor(
     isLocalSubmissionsEnabled: Boolean,
     @Assisted("showCourseSearchAction")
     private val showSearchCourseAction: () -> Unit,
+    @Assisted private val openShowcaseInBrowserAction: (Long) -> Unit,
     @Assisted private val coursePurchaseFlowAction: (CoursePurchaseData, Boolean) -> Unit
 ) {
     companion object {
@@ -107,6 +110,11 @@ constructor(
 
     private val viewStateDelegate = ViewStateDelegate<EnrollmentState>()
 
+    private enum class CourseHeaderBanner {
+        PURCHASE_STATUS,
+        SHOWCASE
+    }
+
     init {
         initCollapsingAnimation()
         initActions()
@@ -124,6 +132,10 @@ constructor(
 
     private fun initActions() {
         with(courseBinding.headerCourse) {
+            courseOpenShowcaseAction.setOnClickListener {
+                courseHeaderData?.let { openShowcaseInBrowserAction(it.courseId) }
+            }
+
             courseEnrollAction.setOnClickListener {
                 coursePresenter.enrollCourse()
 
@@ -196,9 +208,9 @@ constructor(
             viewStateDelegate.addState<EnrollmentState.Enrolled>(courseContinueAction)
             viewStateDelegate.addState<EnrollmentState.NotEnrolledFree>(courseEnrollAction)
             viewStateDelegate.addState<EnrollmentState.Pending>(courseEnrollmentProgress)
-            viewStateDelegate.addState<EnrollmentState.NotEnrolledUnavailableIAP>(courseWishlistAction, courseFeedbackContainer)
-            viewStateDelegate.addState<EnrollmentState.NotEnrolledEnded>(courseWishlistAction, courseFeedbackContainer)
-            viewStateDelegate.addState<EnrollmentState.NotEnrolledCantBeBought>(courseWishlistAction, courseFeedbackContainer)
+            viewStateDelegate.addState<EnrollmentState.NotEnrolledUnavailableIAP>(courseWishlistAction)
+            viewStateDelegate.addState<EnrollmentState.NotEnrolledEnded>(courseWishlistAction)
+            viewStateDelegate.addState<EnrollmentState.NotEnrolledCantBeBought>(courseWishlistAction)
             viewStateDelegate.addState<EnrollmentState.NotEnrolledWeb>(purchaseContainer)
             viewStateDelegate.addState<EnrollmentState.NotEnrolledMobileTier>(purchaseContainer)
             // viewStateDelegate.addState<EnrollmentState.NotEnrolledInApp>(courseBuyInAppAction)
@@ -229,15 +241,30 @@ constructor(
             courseStatsDelegate.setStats(courseHeaderData.stats)
         }
 
-        setupWishlistAction(courseHeaderData)
-        /**
-         * Purchase setup section
-         */
-
-        if (courseHeaderData.stats.enrollmentState is EnrollmentState.NotEnrolledMobileTier) {
-            setupIAP(courseHeaderData)
+        val enrollmentState = courseHeaderData.stats.enrollmentState
+        val banner = when {
+            courseHeaderData.course.productKind == CourseProductKind.SHOWCASE -> CourseHeaderBanner.SHOWCASE
+            enrollmentState is EnrollmentState.NotEnrolledUnavailableIAP ||
+                enrollmentState is EnrollmentState.NotEnrolledEnded ||
+                enrollmentState is EnrollmentState.NotEnrolledCantBeBought -> CourseHeaderBanner.PURCHASE_STATUS
+            else -> null
+        }
+        val isShowcase = banner == CourseHeaderBanner.SHOWCASE
+        headerBinding.courseOpenShowcaseAction.isVisible = isShowcase
+        if (isShowcase) {
+            headerBinding.courseContinueAction.isVisible = false
+            headerBinding.courseEnrollAction.isVisible = false
+            headerBinding.courseEnrollmentProgress.isVisible = false
+            headerBinding.courseWishlistAction.isVisible = false
+            headerBinding.purchaseContainer.isVisible = false
         } else {
-            setupWeb(courseHeaderData)
+            viewStateDelegate.switchState(enrollmentState)
+            setupWishlistAction(courseHeaderData)
+            if (enrollmentState is EnrollmentState.NotEnrolledMobileTier) {
+                setupIAP(courseHeaderData)
+            } else {
+                setupWeb(courseHeaderData)
+            }
         }
 
         headerBinding.courseDefaultPromoInfo.text = courseHeaderData.defaultPromoCode.defaultPromoCodeExpireDate?.let {
@@ -245,49 +272,66 @@ constructor(
             courseActivity.getString(R.string.course_promo_code_date, formattedDate)
         }
 
-        headerBinding.courseDefaultPromoInfo.isVisible = (courseHeaderData.defaultPromoCode.defaultPromoCodeExpireDate?.time ?: -1L) > DateTimeHelper.nowUtc() &&
+        headerBinding.courseDefaultPromoInfo.isVisible = !isShowcase &&
+            (courseHeaderData.defaultPromoCode.defaultPromoCodeExpireDate?.time ?: -1L) > DateTimeHelper.nowUtc() &&
             courseHeaderData.course.enrollment == 0L &&
             (courseHeaderData.deeplinkPromoCode == DeeplinkPromoCode.EMPTY || courseHeaderData.deeplinkPromoCode.name == courseHeaderData.defaultPromoCode.defaultPromoCodeName)
 
-        with(courseHeaderData.stats.enrollmentState) {
-            viewStateDelegate.switchState(this)
+        dropCourseMenuItem?.isVisible = enrollmentState is EnrollmentState.Enrolled
+        restorePurchaseCourseMenuItem?.isVisible = enrollmentState is EnrollmentState.NotEnrolledMobileTier
 
-            dropCourseMenuItem?.isVisible = this is EnrollmentState.Enrolled
-            restorePurchaseCourseMenuItem?.isVisible = this is EnrollmentState.NotEnrolledMobileTier
-        }
-
-        headerBinding.courseTryFree.isVisible = courseHeaderData.course.previewLesson != 0L &&
-                courseHeaderData.course.enrollment == 0L &&
-                courseHeaderData.course.isPaid &&
-                (courseHeaderData.stats.enrollmentState is EnrollmentState.NotEnrolledMobileTier ||
-                    courseHeaderData.stats.enrollmentState is EnrollmentState.NotEnrolledWeb ||
-                    courseHeaderData.stats.enrollmentState is EnrollmentState.NotEnrolledUnavailableIAP)
+        headerBinding.courseTryFree.isVisible = !isShowcase &&
+            courseHeaderData.course.previewLesson != 0L &&
+            courseHeaderData.course.enrollment == 0L &&
+            courseHeaderData.course.isPaid &&
+            (enrollmentState is EnrollmentState.NotEnrolledMobileTier ||
+                enrollmentState is EnrollmentState.NotEnrolledWeb ||
+                enrollmentState is EnrollmentState.NotEnrolledUnavailableIAP)
 
         shareCourseMenuItem?.isVisible = true
-        setupPurchaseFeedback(courseHeaderData)
+        bindBanner(banner, courseHeaderData)
     }
 
-    private fun setupPurchaseFeedback(courseHeaderData: CourseHeaderData) {
+    private fun canShowToolbarWishlist(courseHeaderData: CourseHeaderData?): Boolean =
+        courseHeaderData?.course?.enrollment == 0L && isAuthorized
+
+    private fun bindBanner(banner: CourseHeaderBanner?, courseHeaderData: CourseHeaderData) {
         val headerBinding = courseBinding.headerCourse
+        headerBinding.courseFeedbackContainer.isVisible = banner != null
         ViewCompat.setBackgroundTintList(headerBinding.coursePurchaseFeedbackUnder, AppCompatResources.getColorStateList(courseActivity, R.color.black_alpha_30))
         headerBinding.coursePurchaseFeedback.text =
-            when (courseHeaderData.stats.enrollmentState) {
-                is EnrollmentState.NotEnrolledUnavailableIAP ->
-                    courseActivity.getString(R.string.course_purchase_unavailable)
-                is EnrollmentState.NotEnrolledEnded ->
-                    if (courseHeaderData.course.endDate != null) {
-                        courseActivity.getString(
-                            R.string.course_payments_not_available_ended,
-                            getPrintableOfIsoDate(courseHeaderData.course.endDate, DateTimeHelper.DISPLAY_DAY_MONTH_YEAR_GENITIVE_PATTERN, TimeZone.getDefault())
-                        )
-                    } else {
-                        courseActivity.getString(R.string.course_payments_not_available)
+            when (banner) {
+                CourseHeaderBanner.SHOWCASE -> buildSpannedString {
+                    bold { append(courseActivity.getString(R.string.course_showcase_title)) }
+                    append("\n\n")
+                    append(courseActivity.getString(R.string.course_showcase_body))
+                    if (canShowToolbarWishlist(courseHeaderData)) {
+                        append("\n\n")
+                        append(courseActivity.getString(R.string.course_showcase_wishlist))
                     }
-                is EnrollmentState.NotEnrolledCantBeBought ->
-                    courseActivity.getString(R.string.course_payments_cant_be_bought)
-                else -> ""
+                }
+                CourseHeaderBanner.PURCHASE_STATUS -> getPurchaseFeedback(courseHeaderData)
+                null -> ""
             }
     }
+
+    private fun getPurchaseFeedback(courseHeaderData: CourseHeaderData): String =
+        when (courseHeaderData.stats.enrollmentState) {
+            is EnrollmentState.NotEnrolledUnavailableIAP ->
+                courseActivity.getString(R.string.course_purchase_unavailable)
+            is EnrollmentState.NotEnrolledEnded ->
+                if (courseHeaderData.course.endDate != null) {
+                    courseActivity.getString(
+                        R.string.course_payments_not_available_ended,
+                        getPrintableOfIsoDate(courseHeaderData.course.endDate, DateTimeHelper.DISPLAY_DAY_MONTH_YEAR_GENITIVE_PATTERN, TimeZone.getDefault())
+                    )
+                } else {
+                    courseActivity.getString(R.string.course_payments_not_available)
+                }
+            is EnrollmentState.NotEnrolledCantBeBought ->
+                courseActivity.getString(R.string.course_payments_cant_be_bought)
+            else -> ""
+        }
 
     private fun setupIAP(courseHeaderData: CourseHeaderData) {
         val headerBinding = courseBinding.headerCourse
@@ -497,7 +541,7 @@ constructor(
 
         menu.findItem(R.id.wishlist_course)
             ?.let { wishlistCourseMenuItem ->
-                wishlistCourseMenuItem.isVisible = courseHeaderData != null && courseHeaderData?.course?.enrollment == 0L && isAuthorized
+                wishlistCourseMenuItem.isVisible = canShowToolbarWishlist(courseHeaderData)
                 wishlistCourseMenuItem.isEnabled = courseHeaderData?.isWishlistUpdating == false
                 val (icon, title) =
                     if (courseHeaderData?.course?.isInWishlist == true) {

@@ -11,6 +11,17 @@
     app:layout_collapseMode="pin">
 
     <com.google.android.material.button.MaterialButton
+        android:id="@+id/courseOpenShowcaseAction"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="?actionBarSize"
+        android:minWidth="200dp"
+        android:text="@string/course_showcase_open_in_browser"
+        android:theme="@style/ThemeOverlay.Green"
+        android:visibility="gone"
+        app:cornerRadius="@dimen/header_action_radius" />
+
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/courseContinueAction"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

@@ -28,6 +28,7 @@ interface CourseHeaderDelegateFactory {
         isLocalSubmissionsEnabled: Boolean,
         @Assisted("showCourseSearchAction")
         showCourseSearchAction: () -> Unit,
+        openShowcaseInBrowserAction: (Long) -> Unit,
         coursePurchaseFlowAction: (CoursePurchaseData, Boolean) -> Unit
     ): CourseHeaderDelegate
 }
