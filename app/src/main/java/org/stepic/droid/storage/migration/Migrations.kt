@@ -212,6 +212,7 @@ object Migrations {
         MigrationFrom77To78,
         MigrationFrom78To79,
         MigrationFrom79To80,
-        MigrationFrom80To81
+        MigrationFrom80To81,
+        MigrationFrom81To82
     )
 }

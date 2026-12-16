@@ -69,7 +69,8 @@ class CourseTest {
                 price = "",
                 currencyCode = "",
                 displayPrice = "",
-                priceTier = ""
+                priceTier = "",
+                rawProductKind = "showcase"
             )
     }
 
