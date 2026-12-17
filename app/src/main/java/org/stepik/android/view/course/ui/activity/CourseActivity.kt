@@ -35,6 +35,7 @@ import org.stepik.android.domain.course_payments.model.DeeplinkPromoCode
 import org.stepik.android.domain.course_purchase.analytic.CoursePurchaseSource
 import org.stepik.android.domain.last_step.model.LastStep
 import org.stepik.android.model.Course
+import org.stepik.android.model.CourseProductKind
 import org.stepik.android.presentation.course.CoursePresenter
 import org.stepik.android.presentation.course.CourseView
 import org.stepik.android.presentation.course.model.EnrollmentError
@@ -238,6 +239,7 @@ class CourseActivity :
                             .newInstance(courseId, course?.title.orEmpty())
                             .showIfNotExists(supportFragmentManager, CourseSearchDialogFragment.TAG)
                     },
+                    openShowcaseInBrowserAction = ::openShowcaseInBrowser,
                     coursePurchaseFlowAction = { coursePurchaseData, isNeedRestoreMessage ->
                         showCoursePurchaseBottomSheetDialogFragment(coursePurchaseData, isNeedRestoreMessage)
                     }
@@ -387,17 +389,16 @@ class CourseActivity :
             is CourseView.State.CourseLoaded -> {
                 courseHeaderDelegate.courseHeaderData = state.courseHeaderData
 
+                val course = state.courseHeaderData.course
+                val isShowcase = course.productKind == CourseProductKind.SHOWCASE ||
+                    intent.getParcelableExtra<Course>(EXTRA_COURSE)?.productKind == CourseProductKind.SHOWCASE
+
                 if (intent.getBooleanExtra(EXTRA_AUTO_ENROLL, false)) {
                     intent.removeExtra(EXTRA_AUTO_ENROLL)
-                    coursePresenter.autoEnroll()
-
-                    analytic.report(
-                        CourseJoinedEvent(
-                            CourseJoinedEvent.SOURCE_PREVIEW,
-                            state.courseHeaderData.course,
-                            state.courseHeaderData.course.isInWishlist
-                        )
-                    )
+                    if (!isShowcase) {
+                        coursePresenter.autoEnroll()
+                        analytic.report(CourseJoinedEvent(CourseJoinedEvent.SOURCE_PREVIEW, course, course.isInWishlist))
+                    }
                 }
 
                 if (intent.getBooleanExtra(EXTRA_CONTINUE_LEARNING, false)) {
@@ -411,12 +412,12 @@ class CourseActivity :
                 val deeplinkPromoCode = intent.getParcelableExtra<DeeplinkPromoCode>(EXTRA_DEEPLINK_PROMO_CODE)
                 if (deeplinkPromoCode != null) {
                     intent.removeExtra(EXTRA_DEEPLINK_PROMO_CODE)
-                    val queryParams = if (deeplinkPromoCode != DeeplinkPromoCode.EMPTY) {
-                        mapOf(QUERY_PARAM_PROMO to listOf(deeplinkPromoCode.name))
-                    } else {
-                        null
+                    if (!isShowcase) {
+                        val queryParams = deeplinkPromoCode
+                            .takeUnless { it == DeeplinkPromoCode.EMPTY }
+                            ?.let { mapOf(QUERY_PARAM_PROMO to listOf(it.name)) }
+                        coursePresenter.openCoursePurchaseInWeb(queryParams)
                     }
-                    coursePresenter.openCoursePurchaseInWeb(queryParams)
                 }
 
                 ProgressHelper.dismiss(supportFragmentManager, LoadingProgressDialogFragment.TAG)
@@ -545,6 +546,10 @@ class CourseActivity :
         MagicLinkDialogFragment
             .newInstance(url, handleUrlInParent = true)
             .showIfNotExists(supportFragmentManager, MagicLinkDialogFragment.TAG)
+    }
+
+    private fun openShowcaseInBrowser(courseId: Long) {
+        screenManager.openLinkInWebBrowser(this, courseDeeplinkBuilder.createCoursePromoLink(courseId))
     }
 
     override fun showTrialLesson(lessonId: Long, unitId: Long) {

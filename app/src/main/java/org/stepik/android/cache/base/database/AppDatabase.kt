@@ -68,7 +68,7 @@ import org.stepik.android.domain.wishlist.model.WishlistEntry
 )
 abstract class AppDatabase : RoomDatabase() {
     companion object {
-        const val VERSION = 81
+        const val VERSION = 82
         const val NAME = "stepic_database.db"
     }
 

@@ -154,8 +154,14 @@ data class Course(
     @SerializedName("default_promo_code_discount")
     val defaultPromoCodeDiscount: String? = null,
     @SerializedName("default_promo_code_expire_date")
-    val defaultPromoCodeExpireDate: Date? = null
+    val defaultPromoCodeExpireDate: Date? = null,
+
+    @SerializedName("product_kind")
+    private val rawProductKind: String? = null
 ) : Progressable, Parcelable, Identifiable<Long> {
+    val productKind: CourseProductKind
+        get() = CourseProductKind.fromApiValue(rawProductKind)
+
     companion object {
         const val SCHEDULE_TYPE_ENDED = "ended"
         const val SCHEDULE_TYPE_UPCOMMING = "upcoming"

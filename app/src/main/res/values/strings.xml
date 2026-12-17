@@ -659,6 +659,10 @@
     <string name="course_content_remove_item_title">Delete item?</string>
     <string name="course_content_remove_item_description">This item will be deleted from your device</string>
 
+    <string name="course_showcase_open_in_browser">Open in browser</string>
+    <string name="course_showcase_title">Explore the course on the website</string>
+    <string name="course_showcase_body">Visit the website to see the syllabus, read reviews and course details, and choose a learning format. You can study here in the app.</string>
+    <string name="course_showcase_wishlist">Or add the course to your Wishlist to come back to it later.</string>
     <string name="course_restore_purchase">Restore purchase</string>
     <string name="course_payments_purchase_in_app">Buy for %s</string>
     <string name="course_payments_purchase_in_web">Buy in web version</string>

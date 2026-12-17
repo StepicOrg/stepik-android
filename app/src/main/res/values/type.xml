@@ -26,6 +26,10 @@
         <item name="android:fontFamily">@font/roboto_medium</item>
     </style>
 
+    <style name="TextAppearance.AppTheme.Subtitle1.Showcase">
+        <item name="lineHeight">20sp</item>
+    </style>
+
     <style name="TextAppearance.AppTheme.Subtitle2" parent="TextAppearance.MaterialComponents.Subtitle2">
         <item name="android:textColor">?android:textColorPrimary</item>
         <item name="fontFamily">@font/roboto_medium</item>

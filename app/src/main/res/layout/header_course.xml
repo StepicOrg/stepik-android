@@ -11,6 +11,17 @@
     app:layout_collapseMode="pin">
 
     <com.google.android.material.button.MaterialButton
+        android:id="@+id/courseOpenShowcaseAction"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="?actionBarSize"
+        android:minWidth="200dp"
+        android:text="@string/course_showcase_open_in_browser"
+        android:theme="@style/ThemeOverlay.Green"
+        android:visibility="gone"
+        app:cornerRadius="@dimen/header_action_radius" />
+
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/courseContinueAction"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -132,6 +143,40 @@
             android:text="@string/course_purchase_unavailable"
             tools:text="@string/course_purchase_unavailable"/>
     </FrameLayout>
+
+    <LinearLayout
+        android:id="@+id/courseShowcaseFeedback"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="24dp"
+        android:background="@drawable/bg_shape_rounded"
+        android:backgroundTint="@color/color_white_alpha_12"
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/courseShowcaseTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/course_showcase_title"
+            android:textAppearance="?textAppearanceHeadline6"
+            android:textColor="@color/color_white"
+            android:textStyle="bold"
+            app:lineHeight="24sp" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/courseShowcaseBody"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:textAppearance="@style/TextAppearance.AppTheme.Subtitle1.Showcase"
+            android:textColor="@color/color_white"
+            tools:text="@string/course_showcase_body" />
+    </LinearLayout>
 
 
     <include

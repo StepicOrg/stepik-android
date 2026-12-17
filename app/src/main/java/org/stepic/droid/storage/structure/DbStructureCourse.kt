@@ -83,8 +83,10 @@ object DbStructureCourse {
         const val DEFAULT_PROMO_CODE_PRICE = "default_promo_code_price"
         const val DEFAULT_PROMO_CODE_DISCOUNT = "default_promo_code_discount"
         const val DEFAULT_PROMO_CODE_EXPIRE_DATE = "default_promo_code_expire_date"
+        const val PRODUCT_KIND = "product_kind"
     }
 
+    // Migration 36 → 37 creates the original table. Subsequent migrations add newer columns.
     fun createTable(db: SupportSQLiteDatabase) {
         db.execSQL("""
             CREATE TABLE IF NOT EXISTS ${DbStructureCourse.TABLE_NAME} (
