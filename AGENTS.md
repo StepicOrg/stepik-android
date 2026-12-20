@@ -71,6 +71,11 @@ Declared in `app/build.gradle`:
 - `stageDebuggable` - debuggable variant based on `stage`, with debug endpoint
   support and `-debuggable` suffix.
 
+## Release Builds
+
+See [Release build and signing guide](RELEASE_BUILD.md) for Google Play
+and RuStore build commands, signing configuration, and troubleshooting.
+
 ## Root Structure
 
 Important directories:
