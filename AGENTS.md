@@ -1,6 +1,6 @@
 # Stepik Android Agent Guide
 
-Last reviewed: 2026-04-28.
+Last reviewed: 2026-12-20.
 
 ## Project Overview
 
@@ -43,17 +43,20 @@ The project is declared in `settings.gradle`:
 
 ## Build Stack
 
-Important versions live in `dependencies.gradle`.
+Important versions live in `dependencies.gradle` and
+`gradle/wrapper/gradle-wrapper.properties`. Keep this section synchronized with
+the build files when updating the toolchain.
 
-- Gradle wrapper: `7.2`.
-- Android Gradle Plugin: `7.1.2`.
-- Kotlin: `1.7.10`.
+- Gradle wrapper: `8.11.1`.
+- Android Gradle Plugin: `8.10.1`.
+- Kotlin: `2.2.21`.
+- Gradle runtime: JDK 17 recommended (AGP minimum).
 - SDKs: `minSdk 21`, `targetSdk 36`, `compileSdk 36`, build tools `36.0.0`.
-- Java/Kotlin target: JVM 1.8.
+- Java/Kotlin bytecode target: JVM 11 for `:app`, JVM 1.8 for `:model` and
+  `:billing`. Java source compatibility in those modules remains 1.8.
 - AndroidX is enabled in `gradle.properties`.
-- `:app` uses multidex, ViewBinding, and the deprecated
-  `kotlin-android-extensions` plugin. Synthetic view imports and old
-  `kotlinx.android.parcel` usage still exist, so Kotlin upgrades need care.
+- `:app` uses multidex and ViewBinding. `:app` and `:model` use
+  `kotlin-parcelize` with `kotlinx.parcelize` imports.
 - Repositories include Google, Maven Central, JCenter, JitPack, flatDir AARs,
   and private GitHub Packages for `AndroidKit`, `StoriesKit`, and ktlint rules.
   Private package access may need `GITHUB_USER` and `GITHUB_PERSONAL_ACCESS_TOKEN`.
@@ -188,7 +191,7 @@ feature `*Component`, and `AppCoreComponent` builder/exposure pattern.
 - Do not copy values from asset configs into docs, logs, or issue comments.
 - Persistence is mixed:
   - Newer Room database: `AppDatabase` in `org.stepik.android.cache.base.database`.
-  - Current `AppDatabase.VERSION` is `81`; migrations live in
+  - Current `AppDatabase.VERSION` is `82`; migrations live in
     `org.stepic.droid.storage.migration`.
   - Legacy DAO/facade storage lives under `org.stepic.droid.storage` and is wired
     by `StorageModule`.
@@ -207,7 +210,7 @@ feature `*Component`, and `AppCoreComponent` builder/exposure pattern.
 - Analytics/crash/reporting: Firebase Analytics, Firebase Messaging, Firebase
   Remote Config, Firebase Crashlytics/NDK, Amplitude, AppMetrica, Branch.
 - Auth/social: Google Sign-In, VK SDK.
-- Billing: Google Play Billing Client 6.
+- Billing: Google Play Billing Client 8.0.0.
 - Debug/tooling: TooLargeTool in debug/stageDebuggable; Flipper is currently
   no-op in non-debug variants per comments in `app/build.gradle`.
 
