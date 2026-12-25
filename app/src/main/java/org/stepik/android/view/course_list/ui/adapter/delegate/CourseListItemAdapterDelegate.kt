@@ -15,6 +15,7 @@ import org.stepic.droid.R
 import org.stepic.droid.analytic.Analytic
 import org.stepic.droid.databinding.ItemCourseBinding
 import org.stepic.droid.util.DateTimeHelper
+import org.stepic.droid.util.displayShowcasePrice
 import org.stepik.android.domain.course.analytic.CourseCardSeenAnalyticEvent
 import org.stepik.android.domain.course.analytic.batch.CourseCardSeenAnalyticBatchEvent
 import org.stepik.android.domain.course.model.EnrollmentState
@@ -81,10 +82,6 @@ class CourseListItemAdapterDelegate(
 
             courseItemName.text = data.course.title
 
-            val defaultPromoCode = defaultPromoCodeMapper.mapToDefaultPromoCode(data.course)
-            val mustShowDefaultPromoCode = defaultPromoCode != DefaultPromoCode.EMPTY &&
-                    (defaultPromoCode.defaultPromoCodeExpireDate == null || defaultPromoCode.defaultPromoCodeExpireDate.time > DateTimeHelper.nowUtc())
-
             val isEnrolled = data.course.enrollment != 0L
             courseContinueButton.isVisible = isEnrolled
             courseButtonSeparator.isVisible = isEnrolled
@@ -92,29 +89,14 @@ class CourseListItemAdapterDelegate(
             if (!isEnrolled) {
                 courseDescription.text = HtmlCompat.fromHtml(data.course.summary ?: "", HtmlCompat.FROM_HTML_MODE_COMPACT).toString()
             }
-            coursePrice.isVisible = !isEnrolled
 
-            val (@ColorRes textColor, displayPrice) = if (data.course.isPaid) {
-                if (data.courseStats.enrollmentState is EnrollmentState.NotEnrolledMobileTier) {
-                    handleCoursePriceMobileTiers(data.courseStats.enrollmentState)
-                } else {
-                    handleCoursePrice(data, defaultPromoCode)
-                }
+            val showcasePriceVisible = !isEnrolled && data.course.displayShowcasePrice()
+            viewBinding.courseShowcasePrice.isVisible = showcasePriceVisible
+            coursePrice.isVisible = !isEnrolled && !showcasePriceVisible
+            if (coursePrice.isVisible) {
+                bindPrice(data)
             } else {
-                R.color.color_overlay_green to context.resources.getString(R.string.course_list_free)
-            }
-
-            coursePrice.setTextColor(ContextCompat.getColor(context, textColor))
-            coursePrice.text = displayPrice
-            courseOldPrice.isVisible = mustShowDefaultPromoCode && !isEnrolled
-            courseOldPrice.text = buildSpannedString {
-                strikeThrough {
-                    if (data.courseStats.enrollmentState is EnrollmentState.NotEnrolledMobileTier) {
-                        append(data.courseStats.enrollmentState.standardLightSku.price)
-                    } else {
-                        append(data.course.displayPrice ?: "")
-                    }
-                }
+                courseOldPrice.isVisible = false
             }
 
             adaptiveCourseMarker.isVisible = data.isAdaptive
@@ -152,6 +134,35 @@ class CourseListItemAdapterDelegate(
 
             analytic.report(CourseCardSeenAnalyticEvent(data.course.id, data.source))
             analytic.report(CourseCardSeenAnalyticBatchEvent(data.course.id, data.source))
+        }
+
+        private fun bindPrice(data: CourseListItem.Data) {
+            val defaultPromoCode = defaultPromoCodeMapper.mapToDefaultPromoCode(data.course)
+            val mustShowDefaultPromoCode = defaultPromoCode != DefaultPromoCode.EMPTY &&
+                    (defaultPromoCode.defaultPromoCodeExpireDate == null || defaultPromoCode.defaultPromoCodeExpireDate.time > DateTimeHelper.nowUtc())
+
+            val (@ColorRes textColor, displayPrice) = if (data.course.isPaid) {
+                if (data.courseStats.enrollmentState is EnrollmentState.NotEnrolledMobileTier) {
+                    handleCoursePriceMobileTiers(data.courseStats.enrollmentState)
+                } else {
+                    handleCoursePrice(data, defaultPromoCode)
+                }
+            } else {
+                R.color.color_overlay_green to context.resources.getString(R.string.course_list_free)
+            }
+
+            coursePrice.setTextColor(ContextCompat.getColor(context, textColor))
+            coursePrice.text = displayPrice
+            courseOldPrice.isVisible = mustShowDefaultPromoCode
+            courseOldPrice.text = buildSpannedString {
+                strikeThrough {
+                    if (data.courseStats.enrollmentState is EnrollmentState.NotEnrolledMobileTier) {
+                        append(data.courseStats.enrollmentState.standardLightSku.price)
+                    } else {
+                        append(data.course.displayPrice ?: "")
+                    }
+                }
+            }
         }
     }
 
