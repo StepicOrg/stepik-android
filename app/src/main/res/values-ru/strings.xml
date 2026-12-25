@@ -570,6 +570,7 @@
     <string name="course_progress_solutions">Неотправленные решения</string>
 
     <string name="course_list_free">Бесплатно</string>
+    <string name="course_list_showcase_price">Несколько тарифов</string>
     <string name="course_list_archived">В архиве</string>
 
     <string name="course_promo_code_date">Скидка действует до %s</string>

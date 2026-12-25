@@ -589,6 +589,7 @@
     <string name="course_progress_solutions">Solution to submit</string>
 
     <string name="course_list_free">Free</string>
+    <string name="course_list_showcase_price">Multiple plans</string>
     <string name="course_list_archived">Archived</string>
 
     <string name="course_promo_code_date">Discount is valid until %s</string>

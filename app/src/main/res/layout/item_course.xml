@@ -12,7 +12,8 @@
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
-            android:layout_height="@dimen/course_item_height"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/course_item_height"
             android:duplicateParentState="true">
 
             <com.google.android.material.imageview.ShapeableImageView
@@ -136,13 +137,11 @@
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/courseDescription"
                 android:layout_width="0dp"
-                android:layout_height="0dp"
+                android:layout_height="wrap_content"
 
                 app:layout_constraintTop_toBottomOf="@id/coursePropertiesContainer"
                 app:layout_constraintStart_toEndOf="@id/courseItemImage"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintVertical_bias="0"
 
                 android:layout_marginLeft="8dp"
                 android:layout_marginRight="8dp"
@@ -158,7 +157,30 @@
 
                 tools:text="Основы программирования на C++ на примере множества несложных практических задач…" />
 
+            <androidx.constraintlayout.widget.Barrier
+                android:id="@+id/courseContentBottom"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:barrierDirection="bottom"
+                app:constraint_referenced_ids="courseItemImage,courseDescription" />
 
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/courseShowcasePrice"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/course_item_space_between_items"
+                android:layout_marginEnd="@dimen/course_item_space_between_items"
+                android:paddingTop="4dp"
+                android:paddingBottom="12dp"
+                android:text="@string/course_list_showcase_price"
+                android:textAppearance="?textAppearanceSubtitle2"
+                android:textColor="?android:textColorSecondary"
+                android:visibility="gone"
+                app:layout_constraintTop_toBottomOf="@id/courseContentBottom"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                tools:visibility="visible" />
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/courseOldPrice"
