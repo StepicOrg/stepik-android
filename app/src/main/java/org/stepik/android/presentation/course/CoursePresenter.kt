@@ -113,6 +113,7 @@ constructor(
     private var isCourseOpenedHandled = false
     private var isInitialPurchaseActionResolved = false
     private var isNeedCheckCourseEnrollment = false
+    private var isCourseRefreshInProgress = false
     private lateinit var viewSource: CourseViewSource
 
     override val delegates: List<PresenterDelegate<in CourseView>> =
@@ -155,19 +156,31 @@ constructor(
     }
 
     private fun observeCourseData(courseDataSource: Observable<CourseHeaderData>, viewSource: CourseViewSource, forceUpdate: Boolean) {
-        if (state != CourseView.State.Idle &&
-            !((state == CourseView.State.NetworkError || state is CourseView.State.CourseLoaded) && forceUpdate)
-        ) {
+        val canLoadCourse = state == CourseView.State.Idle ||
+            (forceUpdate && (state == CourseView.State.NetworkError || state is CourseView.State.CourseLoaded))
+        if (!canLoadCourse || isCourseRefreshInProgress) {
             return
         }
 
         this.viewSource = viewSource
 
+        val isRefreshingLoadedCourse = state is CourseView.State.CourseLoaded
+        if (isRefreshingLoadedCourse) {
+            isCourseRefreshInProgress = true
+        } else {
+            state = CourseView.State.Loading
+        }
+
         var lastCourseHeaderData: CourseHeaderData? = null
-        state = CourseView.State.Loading
         compositeDisposable += courseDataSource
-            .observeOn(mainScheduler)
+            // Deliver any queued cached header before a remote error.
+            .observeOn(mainScheduler, true)
             .subscribeOn(backgroundScheduler)
+            .doFinally {
+                if (isRefreshingLoadedCourse) {
+                    isCourseRefreshInProgress = false
+                }
+            }
             .subscribeBy(
                 onComplete = {
                     if (lastCourseHeaderData == null) {
@@ -196,7 +209,11 @@ constructor(
                 },
                 onError = {
                     if (lastCourseHeaderData == null) {
-                        state = CourseView.State.NetworkError
+                        if (isRefreshingLoadedCourse) {
+                            view?.setState(state)
+                        } else {
+                            state = CourseView.State.NetworkError
+                        }
                     }
                 }
             )

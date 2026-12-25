@@ -570,6 +570,7 @@
     <string name="course_progress_solutions">Неотправленные решения</string>
 
     <string name="course_list_free">Бесплатно</string>
+    <string name="course_list_showcase_price">Несколько тарифов</string>
     <string name="course_list_archived">В архиве</string>
 
     <string name="course_promo_code_date">Скидка действует до %s</string>
@@ -629,6 +630,10 @@
     <string name="course_content_remove_item_title">Удалить элемент?</string>
     <string name="course_content_remove_item_description">Этот элемент будет удален с вашего устройства</string>
 
+    <string name="course_showcase_open_in_browser">Открыть в браузере</string>
+    <string name="course_showcase_title">Познакомьтесь с курсом на сайте</string>
+    <string name="course_showcase_body">Посмотрите на сайте программу курса, отзывы и подробности и выберите формат обучения. А учиться можно здесь, в приложении.</string>
+    <string name="course_showcase_wishlist">Или добавьте курс в Список желаний, чтобы вернуться к нему позже.</string>
     <string name="course_restore_purchase">Восстановить покупку</string>
     <string name="course_payments_purchase_in_app">Купить за %s</string>
     <string name="course_payments_purchase_in_web">Купить в веб версии</string>

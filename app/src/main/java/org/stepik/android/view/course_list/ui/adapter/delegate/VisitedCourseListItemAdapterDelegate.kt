@@ -14,6 +14,7 @@ import org.stepic.droid.R
 import org.stepic.droid.analytic.Analytic
 import org.stepic.droid.databinding.ItemVisitedCourseBinding
 import org.stepic.droid.util.DateTimeHelper
+import org.stepic.droid.util.displayShowcasePrice
 import org.stepik.android.domain.course.analytic.CourseCardSeenAnalyticEvent
 import org.stepik.android.domain.course.analytic.batch.CourseCardSeenAnalyticBatchEvent
 import org.stepik.android.domain.course.model.EnrollmentState
@@ -64,16 +65,20 @@ class VisitedCourseListItemAdapterDelegate(
 
             viewBinding.courseItemName.text = data.course.title
 
+            val isEnrolled = data.course.enrollment != 0L
+            val isFreeShowcase = data.course.displayShowcasePrice()
+
             val defaultPromoCode = defaultPromoCodeMapper.mapToDefaultPromoCode(data.course)
             val mustShowDefaultPromoCode = defaultPromoCode != DefaultPromoCode.EMPTY &&
                     (defaultPromoCode.defaultPromoCodeExpireDate == null || defaultPromoCode.defaultPromoCodeExpireDate.time > DateTimeHelper.nowUtc())
-
-            val isEnrolled = data.course.enrollment != 0L
 
             val (@ColorRes textColor, displayPrice) =
                 when {
                     isEnrolled ->
                         R.color.material_on_surface_disabled to context.resources.getString(R.string.visited_courses_enrolled)
+
+                    isFreeShowcase ->
+                        R.color.color_on_surface_emphasis_medium to context.getString(R.string.course_list_showcase_price)
 
                     data.course.isPaid ->
                         if (data.courseStats.enrollmentState is EnrollmentState.NotEnrolledMobileTier) {
@@ -89,7 +94,7 @@ class VisitedCourseListItemAdapterDelegate(
             viewBinding.coursePrice.setTextColor(AppCompatResources.getColorStateList(context, textColor))
             viewBinding.coursePrice.text = displayPrice
 
-            viewBinding.courseOldPrice.isVisible = mustShowDefaultPromoCode && !isEnrolled
+            viewBinding.courseOldPrice.isVisible = mustShowDefaultPromoCode && !isEnrolled && !isFreeShowcase
             viewBinding.courseOldPrice.text = buildSpannedString {
                 strikeThrough {
                     if (data.courseStats.enrollmentState is EnrollmentState.NotEnrolledMobileTier) {

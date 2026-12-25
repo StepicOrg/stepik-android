@@ -509,6 +509,7 @@
     <string name="course_progress_current">Наяўны прагрэс</string>
     <string name="course_progress_solutions">Недасланыя рашэнні</string>
     <string name="course_list_free">Бясплатна</string>
+    <string name="course_list_showcase_price">Некалькі тарыфаў</string>
     <string name="course_list_archived">У архіве</string>
     <string name="course_promo_code_date">Зніжка дзейнічае да %s</string>
     <string name="course_try_free">Паспрабаваць бясплатна</string>

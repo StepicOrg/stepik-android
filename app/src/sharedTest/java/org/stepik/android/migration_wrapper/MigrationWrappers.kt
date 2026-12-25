@@ -31,6 +31,7 @@ object MigrationWrappers {
                 object : MigrationWrapper(MigrationFrom77To78) {},
                 object : MigrationWrapper(MigrationFrom78To79) {},
                 object : MigrationWrapper(MigrationFrom79To80) {},
-                object : MigrationWrapper(MigrationFrom80To81) {}
+                object : MigrationWrapper(MigrationFrom80To81) {},
+                MigrationWrapperFrom81To82()
             )
 }

@@ -48,8 +48,10 @@ constructor(
             val userCoursesIds = userCourses.map(UserCourse::course)
             val courseWithReviewsIds = courseReviewsDistinct.map(CourseReview::course)
             val coursesWithoutReviews = (userCoursesIds - courseWithReviewsIds).toSet()
+            // Reviews can remain after a user unenrolls.
+            val courseIdsFromEnrollmentsAndReviews = (userCoursesIds + courseWithReviewsIds).distinct()
             courseRepository
-                .getCourses(userCoursesIds, primarySourceType = primaryDataSourceType)
+                .getCourses(courseIdsFromEnrollmentsAndReviews, primarySourceType = primaryDataSourceType)
                 .flatMap { courses ->
                     val progresses = courses
                         .filter { course -> coursesWithoutReviews.contains(course.id) }
@@ -65,8 +67,11 @@ constructor(
                             val potentialReviewItems =
                                 resolvePotentialReviewItems(resultProgresses, coursesByProgress)
 
-                            val reviewedItems =
-                                courseReviewsDistinct.map { UserCourseReviewItem.ReviewedItem(course = coursesById.getValue(it.course), courseReview = it) }
+                            val reviewedItems = courseReviewsDistinct.mapNotNull { review ->
+                                coursesById[review.course]?.let { course ->
+                                    UserCourseReviewItem.ReviewedItem(course, review)
+                                }
+                            }
 
                             val potentialHeader = if (potentialReviewItems.isNotEmpty()) {
                                 listOf(UserCourseReviewItem.PotentialReviewHeader(potentialReviewCount = potentialReviewItems.size))
